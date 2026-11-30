@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSVerse — OS Simulator</title>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="/static/styles.css"></head>
+<body class="bg-slate-950 text-slate-100">
+<header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/95"><div class="max-w-7xl mx-auto px-5 py-4 flex justify-between">
+<div><h1 class="text-2xl font-bold text-cyan-300">OSVerse</h1><p class="text-xs text-slate-400">Interactive OS Resource Management & Simulation Platform</p></div>
+<a href="/docs" target="_blank" class="border border-slate-700 rounded-lg px-3 py-2 text-sm">API Docs</a></div></header>
+<main class="max-w-7xl mx-auto p-5">
+<div class="grid md:grid-cols-3 gap-4 mb-6"><div class="card"><b class="text-cyan-300">CPU</b><h3>Scheduling</h3><span>FCFS · SJF · Priority · RR</span></div><div class="card"><b class="text-violet-300">Memory</b><h3>Page Replacement</h3><span>FIFO · LRU · Optimal</span></div><div class="card"><b class="text-amber-300">Storage</b><h3>Disk & Files</h3><span>Scheduling · Allocation · ACL</span></div></div>
+<div class="grid lg:grid-cols-[230px_1fr] gap-6"><aside class="card h-fit">
+<div class="label">SIMULATORS</div>
+<button class="nav active" onclick="tab('cpu',this)">CPU Scheduling</button><button class="nav" onclick="tab('sync',this)">Synchronization</button><button class="nav" onclick="tab('deadlock',this)">Deadlock</button><button class="nav" onclick="tab('memory',this)">Memory</button><button class="nav" onclick="tab('disk',this)">Disk Scheduling</button><button class="nav" onclick="tab('fs',this)">File System</button><button class="nav" onclick="tab('history',this)">History</button>
+</aside><section>
+
+<div id="cpu" class="tab card"><h2>CPU Scheduling Simulator</h2><p>Gantt timeline and performance metrics.</p>
+<div class="grid md:grid-cols-3 gap-3 mt-4"><label>Algorithm<select id="cpuAlg"><option>FCFS</option><option>SJF</option><option>PRIORITY</option><option>RR</option></select></label><label>RR Quantum<input id="quantum" type="number" value="2"></label>
+<label>Processes JSON<textarea id="cpuInput">[{"id":"P1","arrival":0,"burst":5,"priority":2},{"id":"P2","arrival":1,"burst":3,"priority":1},{"id":"P3","arrival":2,"burst":4,"priority":3},{"id":"P4","arrival":4,"burst":2,"priority":2}]</textarea></label></div>
+<button class="primary" onclick="runCPU()">Run Simulation</button><div id="cpuOut" class="out"></div><canvas id="cpuChart"></canvas></div>
+
+<div id="sync" class="tab card hidden"><h2>Process & Thread Synchronization</h2><p>Producer–Consumer bounded-buffer simulation.</p>
+<div class="grid md:grid-cols-3 gap-3 mt-4"><label>Producers<input id="producers" type="number" value="5"></label><label>Consumers<input id="consumers" type="number" value="5"></label><label>Buffer size<input id="bufferSize" type="number" value="3"></label></div>
+<button class="primary" onclick="runSync()">Simulate</button><div id="syncOut" class="out"></div></div>
+
+<div id="deadlock" class="tab card hidden"><h2>Banker's Algorithm</h2><p>Safety detection and safe-sequence generation.</p>
+<label>Available<textarea id="avail">[3,3,2]</textarea></label><label>Allocation<textarea id="alloc">[[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]]</textarea></label><label>Maximum<textarea id="max">[[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]]</textarea></label>
+<button class="primary" onclick="runDead()">Check Safety</button><div id="deadOut" class="out"></div></div>
+
+<div id="memory" class="tab card hidden"><h2>Memory & Page Replacement</h2><p>Frame-by-frame visualization of page hits and faults.</p>
+<div class="grid md:grid-cols-3 gap-3 mt-4"><label>Algorithm<select id="memAlg"><option>FIFO</option><option>LRU</option><option>Optimal</option></select></label><label>Frames<input id="frames" type="number" value="3"></label><label>Reference string<textarea id="pages">7,0,1,2,0,3,0,4,2,3,0,3,2</textarea></label></div>
+<button class="primary" onclick="runMemory()">Simulate</button><div id="memOut" class="out"></div></div>
+
+<div id="disk" class="tab card hidden"><h2>Disk Scheduling</h2><p>Head movement path and total movement.</p>
+<div class="grid md:grid-cols-4 gap-3 mt-4"><label>Algorithm<select id="diskAlg"><option>FCFS</option><option>SSTF</option><option>SCAN</option><option>C-SCAN</option></select></label><label>Head<input id="head" type="number" value="50"></label><label>Disk size<input id="diskSize" type="number" value="200"></label><label>Requests<textarea id="requests">82,170,43,140,24,16,190</textarea></label></div>
+<button class="primary" onclick="runDisk()">Simulate</button><div id="diskOut" class="out"></div><canvas id="diskChart"></canvas></div>
+
+<div id="fs" class="tab card hidden"><h2>File-System Allocation & Access Control</h2><p>Contiguous, linked and indexed allocation plus ACL checking.</p>
+<div class="grid md:grid-cols-3 gap-3 mt-4"><label>Strategy<select id="fsAlg"><option value="contiguous">Contiguous</option><option value="linked">Linked</option><option value="indexed">Indexed</option></select></label><label>Total blocks<input id="blocks" value="30"></label><label>Files JSON<textarea id="files">[{"name":"OS.pdf","size":5},{"name":"notes.txt","size":4},{"name":"data.db","size":7},{"name":"demo.bin","size":3}]</textarea></label></div>
+<button class="primary" onclick="runFS()">Allocate</button><div id="fsOut" class="out"></div>
+<hr><h3>Access Control</h3><div class="grid md:grid-cols-4 gap-3"><label>Owner<input id="owner" value="alice"></label><label>Requested user<input id="requestUser" value="bob"></label><label>Permission<select id="permission"><option>read</option><option>write</option><option>execute</option></select></label><label>Users JSON<textarea id="users">[{"name":"alice","permissions":["read","write"]},{"name":"bob","permissions":["read"]},{"name":"charlie","permissions":[]}]</textarea></label></div>
+<button class="primary" onclick="runAccess()">Check Access</button><div id="accessOut" class="out"></div></div>
+
+<div id="history" class="tab card hidden"><h2>Simulation History</h2><p>Stored in SQLite.</p><button class="primary" onclick="loadHistory()">Refresh</button><div id="historyOut" class="out"></div></div>
+
+</section></div></main><script src="/static/app.js"></script></body></html>
